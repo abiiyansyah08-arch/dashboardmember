@@ -163,7 +163,7 @@ const R=D.r,S=D.s,$=id=>document.getElementById(id);let DL=!!D.t,DERR="",DP=null
 const LDX=()=>DERR?`<span style="color:var(--ac)">Gagal memuat data detail: ${esc(DERR)}</span>`:'<span style="color:var(--mu)">Memuat data detail\u2026</span>';
 function loadDet(){if(DL)return Promise.resolve();if(DP)return DP;DERR="";DP=(async()=>{const parse=b=>new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).json(),dv=String(D.dv||"");let X=null;
 const c=await idbGet("det");if(c&&c.blob&&dv&&c.dv===dv)X=await parse(c.blob);
-else{const {data:su,error}=await sb.storage.from("dashboard").createSignedUrl("detail.json.gz",300);if(error)throw error;const rs=await fetch(su.signedUrl,{cache:"no-store"});if(!rs.ok)throw new Error("HTTP "+rs.status);const blob=await rs.blob();X=await parse(blob);if(String(X.dv||"")!==dv)throw new Error("data detail tidak cocok dengan data member, silakan muat ulang halaman");await idbSet("det",{dv,blob})}
+else{const {data:su,error}=await sb.storage.from("dashboard").createSignedUrl(D.dn||"detail.json.gz",300);if(error)throw error;const rs=await fetch(su.signedUrl,{cache:"no-store"});if(!rs.ok)throw new Error("HTTP "+rs.status);const blob=await rs.blob();X=await parse(blob);if(String(X.dv||"")!==dv)throw new Error("data detail tidak cocok dengan data member, silakan muat ulang halaman");await idbSet("det",{dv,blob})}
 D.i=X.i||[];D.t=X.t||[];D.f=X.f||[];D.g=X.g||[];D.w=X.w||[];DL=true})().catch(e=>{DP=null;DERR=String((e&&e.message)||e||"error");throw e});return DP}
 const N=new Intl.NumberFormat("id-ID"),rp=v=>"Rp "+N.format(Math.round(v));
 const cp=v=>{const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(2).replace(".",",")+" M":a>=1e6?(v/1e6).toFixed(1).replace(".",",")+" jt":N.format(Math.round(v))};
@@ -229,7 +229,7 @@ document.onkeydown=e=>{if(e.key=="Escape")$("ov").classList.remove("on")};
 $("pv").onclick=()=>{pg--;draw()};$("nx").onclick=()=>{pg++;draw()};
 const UPD=D.u;
 const LU=UPD[0],tgl=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-{const wk=R.some(r=>r[11]&&r[11].length);$("lu").innerHTML=`<span class="pl"><i>Periode</i><b>${LU.per}</b></span><span class="pl"><i>Data diperbarui</i><b>${tgl(LU.at)}</b></span><span class="pl ${wk?"ok":"no"}"><i>Weekly</i><b>${wk?"Tersedia":"Belum ada"}</b></span>${window.__cacheNote?'<span class="pl no"><i>Mode</i><b>Offline</b></span>':""}<a href="#" id="hl" class="pl lk">Riwayat update</a><span class="pl v">v29</span>`}
+{const wk=R.some(r=>r[11]&&r[11].length);$("lu").innerHTML=`<span class="pl"><i>Periode</i><b>${LU.per}</b></span><span class="pl"><i>Data diperbarui</i><b>${tgl(LU.at)}</b></span><span class="pl ${wk?"ok":"no"}"><i>Weekly</i><b>${wk?"Tersedia":"Belum ada"}</b></span>${window.__cacheNote?'<span class="pl no"><i>Mode</i><b>Offline</b></span>':""}<a href="#" id="hl" class="pl lk">Riwayat update</a><span class="pl v">v31</span>`}
 $("hl").onclick=e=>{e.preventDefault();$("md").innerHTML=`<div class="hd"><h2>Riwayat update data</h2><button id="cl">✕ Tutup</button></div><div class="tw" style="margin-top:12px"><table style="min-width:0"><thead><tr><th>Tanggal update</th><th>Periode</th><th>File sumber</th><th class="n">Member</th><th class="n">Ada PIC</th><th class="n">Pareto</th><th class="n">Total Sales</th><th>Oleh</th></tr></thead><tbody>${UPD.map(u=>`<tr style="cursor:default"><td>${tgl(u.at)}</td><td>${u.per}</td><td>${esc(u.file)}</td><td class="n">${N.format(u.n)}</td><td class="n">${N.format(u.pic)}</td><td class="n">${N.format(u.par)}</td><td class="n">${rp(u.sales)}</td><td data-u="${esc(u.by||"")}">–</td></tr>`).join("")}</tbody></table></div><p style="color:var(--mu);font-size:12px">Status follow-up tersimpan terpisah dan tidak hilang saat data diperbarui.</p>`;$("ov").classList.add("on");$("cl").onclick=()=>$("ov").classList.remove("on");fillBy()};
 function fillBy(){const ids=[...new Set(UPD.map(u=>u.by).filter(Boolean))];if(user&&ids.length)user.profiles(ids).then(ps=>document.querySelectorAll("td[data-u]").forEach(td=>{const n=ps[td.dataset.u]?.name;if(n)td.textContent=n})).catch(()=>{})}
 function refresh(){const p=pg;filt();pg=p;draw()}
@@ -238,7 +238,7 @@ if(d){let n=e.n||"";if(!n&&e.u)try{n=(await user.profiles([e.u]))[e.u]?.name||""
 if(cur!==r||!$("fus"))return;$("fus").innerHTML=`<button class="fu ${d?"on":""}" data-m="${r[10]}" ${canW?"":"disabled"}>${d?"✓ Sudah difollowup":canW?"Belum difollowup · tandai sudah":"Belum difollowup"}</button> <small style="color:var(--mu)">${w}</small>`}
 function gate(r){if(ROLE!=="public")return true;if(r[5]<0){alert("Member ini belum punya PIC Salper. Login sebagai editor/kontributor untuk mengubah status.");return false}const c=prompt("Masukkan 4 digit terakhir Salper ID untuk "+S[r[5]][1]+":");if(c===null)return false;if(c.trim()!==String(S[r[5]][0]).trim().slice(-4)){alert("Kode salah.");return false}return true}
 function tog(i){if(!db||!canW)return;const r=R[i];if(!gate(r))return;const k="m"+r[0],pv=FU[k],v={s:fd(r)?0:1,t:Date.now(),u:uid,n:ROLE==="public"?S[r[5]][1]:(window.UNAME||null)};FU[k]=v;refresh();updFU();
-wq=wq.then(async()=>{const {error}=await sb.from("followups").upsert({member_no:r[0],status:v.s,updated_by:uid||null,by_name:v.n||null,updated_at:new Date(v.t).toISOString()});if(error)throw error}).catch(()=>{if(pv)FU[k]=pv;else delete FU[k];refresh();updFU();alert("Gagal menyimpan status. Coba lagi.")})}
+FUPEND[k]=(FUPEND[k]||0)+1;wq=wq.then(async()=>{const {error}=await sb.from("followups").upsert({member_no:r[0],status:v.s,updated_by:uid||null,by_name:v.n||null,updated_at:new Date(v.t).toISOString()});if(error)throw error}).catch(()=>{if(pv)FU[k]=pv;else delete FU[k];refresh();updFU();alert("Gagal menyimpan status. Coba lagi.")}).finally(()=>{if(--FUPEND[k]<=0)delete FUPEND[k]})}
 
 /*MK*/
 function mk(A){
@@ -323,6 +323,24 @@ $("mwf").innerHTML=`<small style="color:var(--mu)">Menampilkan ${N.format(sh.len
 $("sw").oninput=e=>{if(e.target.id==="mwq"){MQ=e.target.value;MN=20;drawMW()}};
 $("sw").onclick=e=>{if(e.target.closest("#mwmore")){MN+=20;drawMW();return}const tr=e.target.closest("tr.mw");if(tr)detail(R[+tr.dataset.i])};
 /*ENDSALES*/
+/*SYNC*/
+let SYNC=false,FUST=null,AFST=null,idbT=0,pollT=0,pollMs=60000,lastPoll=0;const FUPEND={},AFPEND={};
+async function probeSync(){try{const {data,error}=await sb.rpc("sync_ready");return !error&&data===true}catch(e){return false}}
+async function syncTbl(tbl,kc,st,mk,pend){let cur=st.since?new Date(Date.parse(st.since)-30000).toISOString():"",ck="",mx=st.since||"",ch=0;const cap=Date.now()+300000;
+for(;;){let q=sb.from(tbl).select("*").order("updated_at",{ascending:true}).order(kc,{ascending:true}).limit(1000);
+if(cur)q=ck?q.or(`updated_at.gt."${cur}",and(updated_at.eq."${cur}",${kc}.gt."${ck}")`):q.gte("updated_at",cur);
+const {data,error}=await q;if(error)throw error;
+for(const x of data){const k=mk(x);if(pend[k])continue;const v={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name},o=st.rows[k];if(!o||o.s!==v.s||o.t!==v.t||o.n!==v.n)ch++;st.rows[k]=v;if(x.updated_at>mx&&Date.parse(x.updated_at)<=cap)mx=x.updated_at}
+if(data.length<1000)break;const l=data[data.length-1];cur=l.updated_at;ck=l[kc]}
+st.since=mx;return ch}
+async function idbLoad(n){const c=await idbGet(n);return c&&c.rows?c:{since:"",rows:{}}}
+function persist(){clearTimeout(idbT);idbT=setTimeout(()=>{if(FUST)idbSet("fu",{since:FUST.since,rows:FU});if(AFST)idbSet("af",{since:AFST.since,rows:AF})},8000)}
+async function syncAll(first){if(first){FUST=await idbLoad("fu");AFST=await idbLoad("af");FU=FUST.rows;AF=AFST.rows}
+const a=await syncTbl("followups","member_no",FUST,x=>"m"+x.member_no,FUPEND),b=await syncTbl("aftersales_followups","k",AFST,x=>x.k,AFPEND);lastPoll=Date.now();
+if(first||a){refresh();updFU()}if(first||b)drawA();if(first||a||b)persist()}
+function schedPoll(){clearTimeout(pollT);pollT=setTimeout(async()=>{if(document.visibilityState==="visible"){try{await syncAll(false);pollMs=60000}catch(e){pollMs=Math.min(pollMs*2,600000)}}schedPoll()},pollMs+Math.random()*8000)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SYNC&&Date.now()-lastPoll>30000)syncAll(false).catch(()=>{})});
+/*ENDSYNC*/
 /*COMBO*/
 function combo(sel){const nat=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value"),w=document.createElement("div");w.className="cb";
 w.innerHTML='<input class="cbi" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false"><span class="cbx" title="Hapus pilihan" hidden>\u00d7</span><span class="cbc">\u25be</span><div class="cbl" hidden></div>';
@@ -348,8 +366,8 @@ sync()}
 function tab(n){["m0","m1","as"].forEach((id,i)=>$(id).hidden=i!==n);["t0","t1","t2"].forEach((id,i)=>$(id).classList.toggle("on",i===n));if(n===2)drawA();window.scrollTo(0,0)}
 function initA(){const ns=[...new Set(A.map(a=>picOf(a).n).filter(Boolean))].sort();$("as_pic").innerHTML='<option value="">Semua PIC</option>'+ns.map(n=>`<option>${esc(n)}</option>`).join("")+'<option value="__none">(Belum ada PIC)</option>';$("as_pic").value="";const zs=[...new Set(A.map(a=>picOf(a).z))].filter(Boolean).sort((x,y)=>x.localeCompare(y,"id",{numeric:true}));$("as_zone").innerHTML='<option value="">Semua Zone</option>'+zs.map(z=>`<option value="${esc(z)}">${zl(z)}</option>`).join("")+'<option value="__none">Tanpa Zone</option>'}
 function gateA(a){if(ROLE!=="public")return true;const p=picOf(a);if(!p.id){alert("Pengiriman ini belum punya PIC di sheet Frequency & Category. Login sebagai editor/kontributor untuk mengubah status.");return false}const c=prompt("Masukkan 4 digit terakhir Salper ID untuk "+p.n+":");if(c===null)return false;if(c.trim()!==String(p.id).trim().slice(-4)){alert("Kode salah.");return false}return true}
-function togA(i){if(!db||!canW)return;const a=A[i];if(!gateA(a))return;const k=afk(a),pv=AF[k],v={s:pv&&pv.s?0:1,t:Date.now(),u:uid,n:ROLE==="public"?picOf(a).n:(window.UNAME||null)};AF[k]=v;drawA();awq=awq.then(async()=>{const {error}=await sb.from("aftersales_followups").upsert({k,status:v.s,updated_by:uid||null,by_name:v.n||null,updated_at:new Date(v.t).toISOString()});if(error)throw error}).catch(()=>{if(pv)AF[k]=pv;else delete AF[k];drawA();alert("Gagal menyimpan status. Coba lagi.")})}
-async function loadAF(){initA();const o={};for(let f=0;;f+=1000){const {data,error}=await sb.from("aftersales_followups").select("*").range(f,f+999);if(error)throw error;data.forEach(x=>o[x.k]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name});if(data.length<1000)break}
+function togA(i){if(!db||!canW)return;const a=A[i];if(!gateA(a))return;const k=afk(a),pv=AF[k],v={s:pv&&pv.s?0:1,t:Date.now(),u:uid,n:ROLE==="public"?picOf(a).n:(window.UNAME||null)};AF[k]=v;drawA();AFPEND[k]=(AFPEND[k]||0)+1;awq=awq.then(async()=>{const {error}=await sb.from("aftersales_followups").upsert({k,status:v.s,updated_by:uid||null,by_name:v.n||null,updated_at:new Date(v.t).toISOString()});if(error)throw error}).catch(()=>{if(pv)AF[k]=pv;else delete AF[k];drawA();alert("Gagal menyimpan status. Coba lagi.")}).finally(()=>{if(--AFPEND[k]<=0)delete AFPEND[k]})}
+async function loadAF(){initA();if(SYNC){drawA();return}const o={};for(let f=0;;f+=1000){const {data,error}=await sb.from("aftersales_followups").select("*").range(f,f+999);if(error)throw error;data.forEach(x=>o[x.k]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name});if(data.length<1000)break}
 AF=o;drawA();sb.channel("af").on("postgres_changes",{event:"*",schema:"public",table:"aftersales_followups"},p=>{const x=p.new;if(!x||!x.k)return;AF[x.k]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name};drawA()}).subscribe()}
 function cardA(x){const a=x.a,p=x.p,it=a[8],mm=a[3]?MM.get(a[3]):null,mt=/amsen/i.test(a[7])?"Ambil sendiri":"Kirim",li=i=>`<li><span class="q">${N.format(i[2])} ${esc(i[3])}</span><span>${esc(i[1])}</span></li>`;
 return `<div class="ac${x.f?" done":""}"><div class="ach"><span class="tag p${x.d>=2?1:0}">H${x.d>=0?"+":"\u2212"}${Math.abs(x.d)}</span><div class="acn"><b>${esc(a[1])}</b><small>${mm?`<a href="#" class="mb" data-m="${esc(a[3])}">No Member ${esc(a[3])}</a> \u00b7 `:""}${a[2]}</small></div><a class="wab" title="Chat WhatsApp dengan pesan standar" target="_blank" rel="noopener" href="https://wa.me/${a[2]}?text=${encodeURIComponent(waMsg(a))}">${WAI}</a></div>
@@ -387,14 +405,23 @@ modal(`<div class="hd"><h2>Cek data sebelum diterapkan</h2><button id="cl">\u271
 <div class="g"><div><small>File</small>${esc(f.name)}</div><div><small>Periode</small>${esc(LU.per)} \u2192 <b>${esc(X.per||"?")}</b></div><div><small>Member</small>${N.format(R.length)} \u2192 <b>${N.format(X.r.length)}</b> (${N.format(nw)} baru)</div><div><small>Total Sales</small>${cp(sm)} \u2192 <b>${cp(X.tot)}</b></div><div><small>Ada PIC</small><b>${N.format(X.r.filter(r=>r[5]>=0).length)}</b></div><div><small>Pareto</small><b>${N.format(X.r.filter(r=>r[4]).length)}</b></div><div><small>Jumlah bulan</small><b>${mo}</b></div><div><small>Member dgn data item</small><b>${N.format(IT.n)}</b></div><div><small>Member dgn data hari belanja</small><b>${N.format(DY.n)}</b></div></div>
 ${warn.map(w=>`<p style="color:var(--ac)">\u26a0 ${w}</p>`).join("")}<p style="color:var(--mu);font-size:12.5px">Data lama akan diganti untuk semua pengguna. Status follow-up tetap tersimpan.</p><button id="ap" class="wb" style="border:0;cursor:pointer">Terapkan & publikasikan</button>`);
 $("ap").onclick=apply}catch(x){modal(`<div class="hd"><h2>Gagal membaca file</h2><button id="cl">\u2715 Tutup</button></div><p>${esc(x.message||x)}</p>`)}};
-async function apply(){const P=PEND;if(!P)return;$("ap").disabled=true;$("ap").textContent="Menyimpan\u2026 mohon tunggu";
+async function apply(){const P=PEND;if(!P)return;
+const X=P.X,nOld=R.length,nNew=X.r.length,ago=window.__dataAt?Math.round((Date.now()-window.__dataAt)/60000):null;
+if(nNew<nOld*0.8&&!confirm("Jumlah member turun dari "+N.format(nOld)+" menjadi "+N.format(nNew)+" (lebih dari 20%).\nPastikan file Excel yang dipilih sudah benar.\n\nLanjutkan menimpa data?"))return;
+if(ago!==null&&ago<120&&!confirm("Data terakhir diunggah "+ago+" menit lalu.\nSetiap upload membuat semua pengguna mengunduh ulang data (\u00b12\u20134 MB per pengguna) dan memakai kuota Supabase.\n\nTetap upload sekarang?"))return;
+$("ap").disabled=true;$("ap").textContent="Menyimpan\u2026 mohon tunggu";
 const d=new Date(),at=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const e={at,per:P.X.per,file:P.f,n:P.X.r.length,pic:P.X.r.filter(r=>r[5]>=0).length,par:P.X.r.filter(r=>r[4]).length,sales:P.X.tot,by:uid};
-try{const gzb=t=>new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).blob(),up=async(n,b)=>{const {error}=await sb.storage.from("dashboard").upload(n,b,{upsert:true,contentType:"application/gzip",cacheControl:"0"});return error},mb=b=>(b.size/1048576).toFixed(2).replace(".",",")+" MB",X=P.X,dv=String(Date.now()),base={dv,s:X.s,r:X.r,c:X.c,a:X.a||[],u:[e,...UPD].slice(0,36)},det={dv,i:X.i,t:X.t,f:X.f,g:X.g,w:X.w};
-const dz=await gzb(JSON.stringify(det)),de=await up("detail.json.gz",dz),split=!de;
+const e={at,per:X.per,file:P.f,n:nNew,pic:X.r.filter(r=>r[5]>=0).length,par:X.r.filter(r=>r[4]).length,sales:X.tot,by:uid};
+try{const gzb=t=>new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).blob(),wait=ms=>new Promise(r=>setTimeout(r,ms)),mb=b=>(b.size/1048576).toFixed(2).replace(".",",")+" MB",
+up=async(n,b)=>{let err=null;for(let k=0;k<3;k++){try{const {error}=await sb.storage.from("dashboard").upload(n,b,{upsert:true,contentType:"application/gzip",cacheControl:"0"});if(!error)return null;err=error}catch(x){err=x}if(!/fetch|network|timeout|50\d/i.test(String((err&&err.message)||"")+JSON.stringify(err||"")))break;await wait(1500*(k+1))}return err};
+try{const {data:ls}=await sb.storage.from("dashboard").list("",{limit:5,search:"data.json.gz"}),f=(ls||[]).find(x=>x.name==="data.json.gz");if(f&&window.__dataAt&&Date.parse(f.updated_at)>window.__dataAt+1000)throw {code:"stale"}}catch(z){if(z&&z.code==="stale")throw z}
+let bk="";try{const c=await idbGet("data");if(c&&c.blob)bk=(await up("backup/data-"+(UPD.length%5)+".json.gz",c.blob))?"gagal":"ok"}catch(z){bk="gagal"}
+const dv=String(Date.now()),dn=D.dn==="detail-a.json.gz"?"detail-b.json.gz":"detail-a.json.gz",base={dv,dn,s:X.s,r:X.r,c:X.c,a:X.a||[],u:[e,...UPD].slice(0,36)},det={dv,i:X.i,t:X.t,f:X.f,g:X.g,w:X.w};
+const dz=await gzb(JSON.stringify(det)),de=await up(dn,dz),split=!de;
+if(!split)delete base.dn;
 const gz=await gzb(JSON.stringify(split?base:Object.assign(base,det))),ue=await up("data.json.gz",gz);if(ue)throw {code:/row-level|403|unauthorized/i.test(JSON.stringify(ue))?"not_writer":"fail",message:ue.message};
-modal("<h2>Berhasil</h2><p>Data diperbarui. "+(split?"Unduhan awal per pengguna: <b>"+mb(gz)+"</b>; data detail ("+mb(dz)+") hanya diunduh saat customer dibuka.":"\u26a0 File detail tidak bisa disimpan terpisah ("+esc(de.message||"error")+"), jadi data disimpan dalam satu file ("+mb(gz)+") seperti sebelumnya.")+"</p><p>Halaman akan dimuat ulang otomatis.</p>");setTimeout(()=>location.reload(),split?2500:6000)}
-catch(x){const m={not_writer:"Akun Anda tidak punya izin edit untuk memperbarui data. Minta akses Editor.",not_granted:"Akun Anda tidak punya izin edit untuk memperbarui data. Minta akses Editor.",too_large:"Ukuran data melebihi batas halaman.",conflict:"Ada pembaruan lain yang bersamaan. Halaman akan dimuat ulang; ulangi upload jika perlu.",rate_limited:"Terlalu sering menyimpan. Coba lagi beberapa saat."}[x&&x.code]||"Gagal menyimpan ("+esc((x&&(x.code||x.message))||"error")+"). Coba lagi.";
+modal("<h2>Berhasil</h2><p>Data diperbarui. "+(split?"Unduhan awal per pengguna: <b>"+mb(gz)+"</b>; data detail ("+mb(dz)+") hanya diunduh saat customer dibuka.":"\u26a0 File detail tidak bisa disimpan terpisah ("+esc(de.message||"error")+"), jadi data disimpan dalam satu file ("+mb(gz)+").")+"</p><p>Cadangan data sebelumnya: <b>"+(bk==="ok"?"tersimpan":bk==="gagal"?"gagal disimpan":"tidak tersedia")+"</b>.</p><p>Halaman akan dimuat ulang otomatis.</p>");setTimeout(()=>location.reload(),split?2500:6000)}
+catch(x){const m={stale:"Data di server sudah diperbarui oleh orang lain setelah halaman ini dibuka. Muat ulang halaman, lalu ulangi upload supaya data terbaru tidak tertimpa.",not_writer:"Akun Anda tidak punya izin edit untuk memperbarui data. Minta akses Editor.",not_granted:"Akun Anda tidak punya izin edit untuk memperbarui data. Minta akses Editor."}[x&&x.code]||"Gagal menyimpan ("+esc((x&&(x.code||x.message))||"error")+"). Data lama tidak berubah. Coba lagi.";
 modal(`<div class="hd"><h2>Gagal menerapkan</h2><button id="cl">\u2715 Tutup</button></div><p>${m}</p>`)}}
 filt();
 (async()=>{try{uid=SESSION.user.id;db=true;
@@ -402,9 +429,11 @@ user={profiles:async ids=>{ids=ids.filter(Boolean);if(!ids.length)return {};cons
 CAN=ROLE==="editor";if(!CAN)WHY="Upload data hanya untuk editor. Klik Login editor di pojok kanan atas.";
 canW=ROLE==="editor"||ROLE==="contributor"||ROLE==="public";
 if(!canW){$("nt").hidden=false;$("nt").textContent="Mode lihat saja: status follow-up hanya bisa diubah oleh contributor/editor."}
-const o={};for(let f=0;;f+=1000){const {data,error}=await sb.from("followups").select("*").range(f,f+999);if(error)throw error;data.forEach(x=>o["m"+x.member_no]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name});if(data.length<1000)break}
+SYNC=await probeSync();
+if(SYNC){await syncAll(true);schedPoll()}else{const o={};for(let f=0;;f+=1000){const {data,error}=await sb.from("followups").select("*").range(f,f+999);if(error)throw error;data.forEach(x=>o["m"+x.member_no]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name});if(data.length<1000)break}
 FU=o;refresh();updFU();
-sb.channel("fu").on("postgres_changes",{event:"*",schema:"public",table:"followups"},p=>{const x=p.new;if(!x||!x.member_no)return;FU["m"+x.member_no]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name};refresh();updFU()}).subscribe();await loadAF()}
+sb.channel("fu").on("postgres_changes",{event:"*",schema:"public",table:"followups"},p=>{const x=p.new;if(!x||!x.member_no)return;FU["m"+x.member_no]={s:x.status,t:Date.parse(x.updated_at),u:x.updated_by,n:x.by_name};refresh();updFU()}).subscribe()}
+await loadAF()}
 catch(e){WHY="Terjadi kesalahan: "+esc(String(e&&e.message||e))}})();
 </script>
 <script>
@@ -413,7 +442,7 @@ const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open("dashcache",1);q.on
 const idbGet=async k=>{try{const d=await idb();return await new Promise(r=>{const g=d.transaction("kv").objectStore("kv").get(k);g.onsuccess=()=>r(g.result);g.onerror=()=>r(null)})}catch(e){return null}};
 const idbSet=async(k,v)=>{try{const d=await idb();await new Promise(r=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=r;t.onerror=r;t.onabort=r})}catch(e){}};
 async function loadData(){const parse=b=>new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).json();let ver=null;
- try{const {data}=await sb.storage.from("dashboard").list("",{limit:5,search:"data.json.gz"});const f=(data||[]).find(x=>x.name==="data.json.gz");if(f)ver=(f.updated_at||f.created_at||"")+"|"+((f.metadata&&f.metadata.size)||"")}catch(e){}
+ try{const {data}=await sb.storage.from("dashboard").list("",{limit:5,search:"data.json.gz"});const f=(data||[]).find(x=>x.name==="data.json.gz");if(f){ver=(f.updated_at||f.created_at||"")+"|"+((f.metadata&&f.metadata.size)||"");window.__dataAt=Date.parse(f.updated_at||f.created_at)||0}}catch(e){}
  const c=await idbGet("data");if(c&&c.blob&&ver&&c.ver===ver)return parse(c.blob);
  let err=null;try{const {data:su,error}=await sb.storage.from("dashboard").createSignedUrl("data.json.gz",300);if(error)throw error;const rs=await fetch(su.signedUrl,{cache:"no-store"});if(!rs.ok)throw new Error("HTTP "+rs.status);const blob=await rs.blob(),d=await parse(blob);await idbSet("data",{ver:ver||"",blob});return d}catch(e){err=e}
  if(c&&c.blob){window.__cacheNote=1;return parse(c.blob)}throw err}
