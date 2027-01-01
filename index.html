@@ -245,7 +245,7 @@ document.onkeydown=e=>{if(e.key=="Escape")$("ov").classList.remove("on")};
 $("pv").onclick=()=>{pg--;draw()};$("nx").onclick=()=>{pg++;draw()};
 const UPD=D.u;
 const LU=UPD[0],tgl=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-{const wk=R.some(r=>r[11]&&r[11].length);$("lu").innerHTML=`<span class="pl"><i>Periode</i><b>${LU.per}</b></span><span class="pl"><i>Data diperbarui</i><b>${tgl(LU.at)}</b></span><span class="pl ${wk?"ok":"no"}"><i>Weekly</i><b>${wk?"Tersedia":"Belum ada"}</b></span>${window.__cacheNote?'<span class="pl no"><i>Mode</i><b>Offline</b></span>':""}<a href="#" id="hl" class="pl lk">Riwayat update</a><span class="pl v">v37</span>`}
+{const wk=R.some(r=>r[11]&&r[11].length);$("lu").innerHTML=`<span class="pl"><i>Periode</i><b>${LU.per}</b></span><span class="pl"><i>Data diperbarui</i><b>${tgl(LU.at)}</b></span><span class="pl ${wk?"ok":"no"}"><i>Weekly</i><b>${wk?"Tersedia":"Belum ada"}</b></span>${window.__cacheNote?'<span class="pl no"><i>Mode</i><b>Offline</b></span>':""}<a href="#" id="hl" class="pl lk">Riwayat update</a><span class="pl v">v39</span>`}
 $("hl").onclick=e=>{e.preventDefault();$("md").innerHTML=`<div class="hd"><h2>Riwayat update data</h2><button id="cl">✕ Tutup</button></div><div class="tw" style="margin-top:12px"><table style="min-width:0"><thead><tr><th>Tanggal update</th><th>Periode</th><th>File sumber</th><th class="n">Member</th><th class="n">Ada PIC</th><th class="n">Pareto</th><th class="n">Total Sales</th><th>Oleh</th></tr></thead><tbody>${UPD.map(u=>`<tr style="cursor:default"><td>${tgl(u.at)}</td><td>${u.per}</td><td>${esc(u.file)}</td><td class="n">${N.format(u.n)}</td><td class="n">${N.format(u.pic)}</td><td class="n">${N.format(u.par)}</td><td class="n">${rp(u.sales)}</td><td data-u="${esc(u.by||"")}">–</td></tr>`).join("")}</tbody></table></div><p style="color:var(--mu);font-size:12px">Status follow-up tersimpan terpisah dan tidak hilang saat data diperbarui.</p>`;$("ov").classList.add("on");$("cl").onclick=()=>$("ov").classList.remove("on");fillBy()};
 function fillBy(){const ids=[...new Set(UPD.map(u=>u.by).filter(Boolean))];if(user&&ids.length)user.profiles(ids).then(ps=>document.querySelectorAll("td[data-u]").forEach(td=>{const n=ps[td.dataset.u]?.name;if(n)td.textContent=n})).catch(()=>{})}
 function refresh(){const p=pg;filt();pg=p;draw()}
@@ -390,25 +390,23 @@ e.preventDefault();e.stopPropagation();waSheet(i,a.href)},true);
 const LNa=D.l||[],LD=D.ld||[],LMAP=new Map(),LPS=50,ldl=d=>{const p=d.split("-");return +p[2]+" "+BLN[+p[1]-1]};let LF={},LST=null,lpg=0,lsk="t",lsd=true,lwq=Promise.resolve();const LPEND={};
 const LR=LNa.map((x,i)=>{LMAP.set(x[0],i);const v=x[3],t=v.reduce((a,b)=>a+b,0),j=v.findIndex(z=>z>0),m=MM.get(x[0])||null;return {i,no:x[0],nm:x[1],ph:x[2],v,t,c:v.filter(z=>z>0).length,last:j>=0?LD[j]:"",m,pi:m&&m[5]>=0?m[5]:-1,z:m?zn(m[6]):""}});
 const lDone=no=>{const f=LF[no];return !!(f&&f.s)};
-const lnsMsg=x=>`HO HO HO! LATE NITE SALE \u2013 MITRA10 QBIG BSD \u{1F384}
+const lnsMsg=x=>`\u{1F389} GRATIS VOUCHER \u2013 MITRA10 QBIG BSD
 
 Halo Kak ${tc(x.nm)},
-Nikmati TAMBAHAN DISKON 10%, cicilan 0% dan tambahan diskon CC hingga Rp1 Juta.
+Ada kabar baik untuk Kakak! Dapatkan voucher belanja hingga Rp2,7 juta, cicilan 0%, plus tambahan diskon kartu kredit hingga Rp1 juta.
 
-\u{1F4C5} 25\u201327 Desember 2026
-\u23F0 Pukul 19.00 WIB \u2013 Tutup Toko
+\u{1F4C5} 1\u201322 Januari 2027
 
-\u{1F525} HANYA 3 HARI! Jangan sampai terlewat kesempatan mendapatkan penawaran terbaik ini, ya Kak!
-
-Hubungi Kami jika Anda ingin berbelanja dari rumah
+Yuk, manfaatkan sebelum periode promo berakhir!
+Ingin belanja dari rumah? Hubungi kami:
 \u{1F4F2} WA Resmi: 0878-0002-1010
 
 \u26A0\uFE0F Syarat & ketentuan berlaku.
-Garansi Harga termurah.
-Jika ada barang yang lebih murah, kami ganti selisihnya 2x
-\u{1F385} Mitra10 \u2013 Murah, Lengkap & Nyaman!
+Garansi harga termurah: jika ada barang yang lebih murah, kami ganti selisihnya 2x.
 
-${new URL("promo-lns.html",location.href).href}`,lnsWa=x=>"https://wa.me/"+x.ph+"?text="+encodeURIComponent(lnsMsg(x));
+Mitra10 \u2013 Murah, Lengkap & Nyaman
+
+${new URL("promo-voucher.html",location.href).href}`,lnsWa=x=>"https://wa.me/"+x.ph+"?text="+encodeURIComponent(lnsMsg(x));
 function markL(i,who){const x=LR[i],k=x.no,pv=LF[k];if(pv&&pv.s)return false;const v={s:1,t:Date.now(),u:uid,n:who};LF[k]=v;LPEND[k]=(LPEND[k]||0)+1;lwq=lwq.then(async()=>{const {error}=await sb.from("lns_followups").upsert({member_no:k,status:1,updated_by:uid||null,by_name:who||null,updated_at:new Date(v.t).toISOString()});if(error)throw error}).catch(()=>{if(pv)LF[k]=pv;else delete LF[k];drawL()}).finally(()=>{if(--LPEND[k]<=0)delete LPEND[k]});return true}
 function togL(i){if(!db||!canW||ROLE==="public")return;const x=LR[i],k=x.no,pv=LF[k],v={s:pv&&pv.s?0:1,t:Date.now(),u:uid,n:window.UNAME||null};LF[k]=v;drawL();LPEND[k]=(LPEND[k]||0)+1;lwq=lwq.then(async()=>{const {error}=await sb.from("lns_followups").upsert({member_no:k,status:v.s,updated_by:uid||null,by_name:v.n||null,updated_at:new Date(v.t).toISOString()});if(error)throw error}).catch(()=>{if(pv)LF[k]=pv;else delete LF[k];drawL();alert("Gagal menyimpan status. Coba lagi.")}).finally(()=>{if(--LPEND[k]<=0)delete LPEND[k]})}
 function initL(){const ps=[...new Set(LR.filter(x=>x.pi>=0).map(x=>x.pi))].sort((a,b)=>S[a][1].localeCompare(S[b][1]));
