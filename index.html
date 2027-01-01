@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Dashboard Control Member Mitra10</title><style id="sty">
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Dashboard Control Member Mitra10</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#162a5a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Member M10"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><style id="sty">
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--card:#fff;--tx:#1b1f27;--mu:#6b7380;--bd:#e3e6eb;--ac:#d9262c;--ac2:#1f6feb;--wa:#1faa59}
 :root:not([data-theme="light"]){}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#e8eaee;--mu:#98a1ae;--bd:#2c323b;--ac:#ff5a5f;--ac2:#5b9dff}}
@@ -245,7 +245,7 @@ document.onkeydown=e=>{if(e.key=="Escape")$("ov").classList.remove("on")};
 $("pv").onclick=()=>{pg--;draw()};$("nx").onclick=()=>{pg++;draw()};
 const UPD=D.u;
 const LU=UPD[0],tgl=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-{const wk=R.some(r=>r[11]&&r[11].length);$("lu").innerHTML=`<span class="pl"><i>Periode</i><b>${LU.per}</b></span><span class="pl"><i>Data diperbarui</i><b>${tgl(LU.at)}</b></span><span class="pl ${wk?"ok":"no"}"><i>Weekly</i><b>${wk?"Tersedia":"Belum ada"}</b></span>${window.__cacheNote?'<span class="pl no"><i>Mode</i><b>Offline</b></span>':""}<a href="#" id="hl" class="pl lk">Riwayat update</a><span class="pl v">v39</span>`}
+{const wk=R.some(r=>r[11]&&r[11].length);$("lu").innerHTML=`<span class="pl"><i>Periode</i><b>${LU.per}</b></span><span class="pl"><i>Data diperbarui</i><b>${tgl(LU.at)}</b></span><span class="pl ${wk?"ok":"no"}"><i>Weekly</i><b>${wk?"Tersedia":"Belum ada"}</b></span>${window.__cacheNote?'<span class="pl no"><i>Mode</i><b>Offline</b></span>':""}<a href="#" id="hl" class="pl lk">Riwayat update</a><span class="pl v">v40</span>`}
 $("hl").onclick=e=>{e.preventDefault();$("md").innerHTML=`<div class="hd"><h2>Riwayat update data</h2><button id="cl">✕ Tutup</button></div><div class="tw" style="margin-top:12px"><table style="min-width:0"><thead><tr><th>Tanggal update</th><th>Periode</th><th>File sumber</th><th class="n">Member</th><th class="n">Ada PIC</th><th class="n">Pareto</th><th class="n">Total Sales</th><th>Oleh</th></tr></thead><tbody>${UPD.map(u=>`<tr style="cursor:default"><td>${tgl(u.at)}</td><td>${u.per}</td><td>${esc(u.file)}</td><td class="n">${N.format(u.n)}</td><td class="n">${N.format(u.pic)}</td><td class="n">${N.format(u.par)}</td><td class="n">${rp(u.sales)}</td><td data-u="${esc(u.by||"")}">–</td></tr>`).join("")}</tbody></table></div><p style="color:var(--mu);font-size:12px">Status follow-up tersimpan terpisah dan tidak hilang saat data diperbarui.</p>`;$("ov").classList.add("on");$("cl").onclick=()=>$("ov").classList.remove("on");fillBy()};
 function fillBy(){const ids=[...new Set(UPD.map(u=>u.by).filter(Boolean))];if(user&&ids.length)user.profiles(ids).then(ps=>document.querySelectorAll("td[data-u]").forEach(td=>{const n=ps[td.dataset.u]?.name;if(n)td.textContent=n})).catch(()=>{})}
 function refresh(){const p=pg;filt();pg=p;draw()}
@@ -556,4 +556,4 @@ L("pw").onkeydown=e=>{if(e.key==="Enter")L("go").click()};
 L("root").hidden=true;
 sb.auth.getSession().then(({data})=>start(data.session)).catch(e=>msg("Gagal: "+e.message));
 </script>
-</body></html>
+<script>if("serviceWorker"in navigator&&window.isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
